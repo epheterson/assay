@@ -2,12 +2,13 @@
 
 Every verdict, every release, every target. Newest first. Auto-generated on each verdict.
 
-**Totals:** 18 verdicts · ✅ 3 clean · ⚠️ 15 review · 🚨 0 blocked
+**Totals:** 19 verdicts · ✅ 3 clean · ⚠️ 16 review · 🚨 0 blocked
 
 ## Apollo/Reborn
 
 | | Tag | Score | Headline | Judge | Baseline |
 |---|---|---|---|---|---|
+| ⚠️ `review` | [`v1.15.11_4.0.1`](https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_4.0.1) | 7 | Apollo-Reborn 4.0.1: bug-fix/perf release with auth and keyless-routing changes  | `claude:sonnet` | `v1.15.11_4.0.0` |
 | ⚠️ `review` | [`v1.15.11_4.0.0`](https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_4.0.0) | 6 | Apollo Reborn 4.0.0: large feature release (Duo, iPad layout, session restore) w | `claude:sonnet` | `v1.15.11_3.9.0` |
 | ⚠️ `review` | [`v1.15.11_3.9.0`](https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_3.9.0) | 6 | Apollo Reborn 3.9.0: new in-app updater, Kagi/Nitter integrations, Siri/Spotligh | `claude:sonnet` | `v1.15.11_3.8.5` |
 | ⚠️ `review` | [`v1.15.11_3.8.5`](https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_3.8.5) | 7 | Apollo-Reborn v3.8.5 adds Google Search (Google-scraping web views) plus many au | `claude:sonnet` | `v1.15.11_3.8.0` |
