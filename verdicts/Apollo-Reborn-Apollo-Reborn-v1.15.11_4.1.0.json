@@ -1,0 +1,1800 @@
+{
+  "verdict": {
+    "verdict": "review",
+    "score": 7,
+    "headline": "Apollo Reborn 4.1.0: large feature release with expanded Reddit request routing, All+ NSFW feed rewriting, and a new PR-closing workflow; no new authors",
+    "release_summary": "v1.15.11_4.1.0 is a feature-heavy release (57 commits, 6 existing authors, no new committers; mostly IllIIllIllIllII, icpryde, nnastasi, DeltAndy123). User-facing additions include a Classic/Modern subreddit switcher, new-comment jump navigation, tab bar tinting, unread badge options, American/British spelling, many iPhone Duo gesture and layout improvements, and a rewritten Hidden & Deleted view that reuses native Apollo views. Most commits are UI polish and are low risk.\n\nThe security-relevant parts are in networking and auth. DeltAndy123 (f06de3c0) routes more hot/new/rising feeds and morechildren through oauth. icpryde (774107c8) adds a fallback that retries /api/info and /api/morechildren in their /.json form when oauth.reddit.com returns a block page. nnastasi's opt-in All+ feature (61204561) makes extra authenticated Reddit searches and rewrites listing JSON, with in-memory per-account caching. A new hook (91d5d75d) changes when the passcode/Touch ID prompt is shown on relaunch. icpryde also adds a pull_request_target workflow (a1fb131c) that auto-closes PRs missing required info. The host inventory contains only Reddit, Apple and the hosts Apollo already uses (Mixpanel, Bugsnag, Imgur, etc.). The only host not on the allowlist is www.apple.com, which is benign. No secrets, obfuscation, or unexplained external endpoints were found.",
+    "top_changes_to_review": [
+      "f06de3c0 by DeltAndy123: routes more hot/new/rising feeds and morechildren through oauth \u2014 verify the route table JSON only targets Reddit hosts and that tokens aren't sent anywhere else.",
+      "774107c8 by icpryde: retries blocked oauth reads in /.json form at the request chokepoint \u2014 confirm the tokenless sim-only debug command is compiled out of release builds.",
+      "61204561 by nnastasi: opt-in All+ makes extra authenticated Reddit searches and caches results per account \u2014 verify the cache is keyed by account and that requests go only to Reddit.",
+      "91d5d75d by IllIIllIllIllII: new hook for the Touch ID relaunch prompt \u2014 verify it only changes timing and cannot skip the passcode lock.",
+      "a1fb131c by icpryde: pull_request_target workflow \u2014 verify permissions are minimal and nothing from the PR is checked out or executed."
+    ],
+    "anomalies": [
+      {
+        "severity": "medium",
+        "module": "code_review",
+        "what": "Request routing changes (f06de3c0, 774107c8) alter which Reddit endpoints and path forms authenticated requests use",
+        "why_it_matters": "Routing changes at the network chokepoint affect where tokens are sent and could misroute them if the route table is wrong."
+      },
+      {
+        "severity": "medium",
+        "module": "code_review",
+        "what": "New hook changes the timing of the passcode/biometric prompt on relaunch (91d5d75d)",
+        "why_it_matters": "Mistakes in an app-lock flow could cause the lock to be skipped or shown incorrectly."
+      },
+      {
+        "severity": "medium",
+        "module": "code_review",
+        "what": "pull_request_target workflow added that auto-closes PRs (a1fb131c)",
+        "why_it_matters": "This trigger runs with a privileged token, so its permission scope and body parsing need checking."
+      },
+      {
+        "severity": "low",
+        "module": "url_inventory",
+        "what": "www.apple.com is not on the allowlist",
+        "why_it_matters": "It is an Apple host and is probably just a link, but it is an unlisted host."
+      },
+      {
+        "severity": "low",
+        "module": "code_review",
+        "what": "Large Hidden & Deleted rewrite (3c740d92) with heavy runtime hooking and new UserDefaults keys",
+        "why_it_matters": "It is a large refactor and could cause crashes or regressions."
+      }
+    ],
+    "decision_inputs": [
+      "Review the route table JSON and routing logic in f06de3c0 (compare/v1.15.11_4.0.1...v1.15.11_4.1.0) and confirm only Reddit hosts appear",
+      "Check .github/workflows for the a1fb131c workflow: permissions block, and that it never checks out PR code",
+      "Confirm the tokenless debug command in 774107c8 is guarded by a simulator-only compile flag",
+      "Find www.apple.com in the new binary or sources to see which string references it",
+      "Skim the 91d5d75d hook file to confirm it does not bypass the passcode lock"
+    ],
+    "consistent_with_notes": true,
+    "reasoning": "The diff matches the release notes, all authors are established, and the new hosts are the known Reddit, Apple and third-party hosts Apollo already uses. No malicious patterns were seen. The networking/auth routing changes, the passcode hook and the privileged workflow warrant a human look, so the verdict is review.",
+    "judge_source": "claude:sonnet",
+    "raw_response": "{\"verdict\":\"review\",\"score\":7,\"headline\":\"Apollo Reborn 4.1.0: large feature release with expanded Reddit request routing, All+ NSFW feed rewriting, and a new PR-closing workflow; no new authors\",\"release_summary\":\"v1.15.11_4.1.0 is a feature-heavy release (57 commits, 6 existing authors, no new committers; mostly IllIIllIllIllII, icpryde, nnastasi, DeltAndy123). User-facing additions include a Classic/Modern subreddit switcher, new-comment jump navigation, tab bar tinting, unread badge options, American/British spelling, many iPhone Duo gesture and layout improvements, and a rewritten Hidden & Deleted view that reuses native Apollo views. Most commits are UI polish and are low risk.\\n\\nThe security-relevant parts are in networking and auth. DeltAndy123 (f06de3c0) routes more hot/new/rising feeds and morechildren through oauth. icpryde (774107c8) adds a fallback that retries /api/info and /api/morechildren in their /.json form when oauth.reddit.com returns a block page. nnastasi's opt-in All+ feature (61204561) makes extra authenticated Reddit searches and rewrites listing JSON, with in-memory per-account caching. A new hook (91d5d75d) changes when the passcode/Touch ID prompt is shown on relaunch. icpryde also adds a pull_request_target workflow (a1fb131c) that auto-closes PRs missing required info. The host inventory contains only Reddit, Apple and the hosts Apollo already uses (Mixpanel, Bugsnag, Imgur, etc.). The only host not on the allowlist is www.apple.com, which is benign. No secrets, obfuscation, or unexplained external endpoints were found.\",\"top_changes_to_review\":[\"f06de3c0 by DeltAndy123: routes more hot/new/rising feeds and morechildren through oauth \u2014 verify the route table JSON only targets Reddit hosts and that tokens aren't sent anywhere else.\",\"774107c8 by icpryde: retries blocked oauth reads in /.json form at the request chokepoint \u2014 confirm the tokenless sim-only debug command is compiled out of release builds.\",\"61204561 by nnastasi: opt-in All+ makes extra authenticated Reddit searches and caches results per account \u2014 verify the cache is keyed by account and that requests go only to Reddit.\",\"91d5d75d by IllIIllIllIllII: new hook for the Touch ID relaunch prompt \u2014 verify it only changes timing and cannot skip the passcode lock.\",\"a1fb131c by icpryde: pull_request_target workflow \u2014 verify permissions are minimal and nothing from the PR is checked out or executed.\"],\"anomalies\":[{\"severity\":\"medium\",\"module\":\"code_review\",\"what\":\"Request routing changes (f06de3c0, 774107c8) alter which Reddit endpoints and path forms authenticated requests use\",\"why_it_matters\":\"Routing changes at the network chokepoint affect where tokens are sent and could misroute them if the route table is wrong.\"},{\"severity\":\"medium\",\"module\":\"code_review\",\"what\":\"New hook changes the timing of the passcode/biometric prompt on relaunch (91d5d75d)\",\"why_it_matters\":\"Mistakes in an app-lock flow could cause the lock to be skipped or shown incorrectly.\"},{\"severity\":\"medium\",\"module\":\"code_review\",\"what\":\"pull_request_target workflow added that auto-closes PRs (a1fb131c)\",\"why_it_matters\":\"This trigger runs with a privileged token, so its permission scope and body parsing need checking.\"},{\"severity\":\"low\",\"module\":\"url_inventory\",\"what\":\"www.apple.com is not on the allowlist\",\"why_it_matters\":\"It is an Apple host and is probably just a link, but it is an unlisted host.\"},{\"severity\":\"low\",\"module\":\"code_review\",\"what\":\"Large Hidden & Deleted rewrite (3c740d92) with heavy runtime hooking and new UserDefaults keys\",\"why_it_matters\":\"It is a large refactor and could cause crashes or regressions.\"}],\"decision_inputs\":[\"Review the route table JSON and routing logic in f06de3c0 (compare/v1.15.11_4.0.1...v1.15.11_4.1.0) and confirm only Reddit hosts appear\",\"Check .github/workflows for the a1fb131c workflow: permissions block, and that it never checks out PR code\",\"Confirm the tokenless debug command in 774107c8 is guarded by a simulator-onl",
+    "hard_flagged_modules": [],
+    "degraded_modules": [],
+    "links": {
+      "code_compare_url": "https://github.com/Apollo-Reborn/Apollo-Reborn/compare/v1.15.11_4.0.1...v1.15.11_4.1.0",
+      "release_compare_url": "https://github.com/Apollo-Reborn/Apollo-Reborn/compare/v1.15.11_4.0.1...v1.15.11_4.1.0",
+      "release_url": "https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_4.1.0"
+    }
+  },
+  "findings": [
+    {
+      "module": "committer_diff",
+      "ok": true,
+      "owner": "Apollo-Reborn",
+      "repo": "Apollo-Reborn",
+      "base_ref": "v1.15.11_4.0.1",
+      "head_ref": "v1.15.11_4.1.0",
+      "window_commit_count": 57,
+      "window_authors": {
+        "github-actions[bot]": 1,
+        "IllIIllIllIllII": 33,
+        "DeltAndy123": 2,
+        "icpryde": 14,
+        "nnastasi": 5,
+        "nunoo": 2
+      },
+      "new_authors": [],
+      "existing_authors": [
+        "DeltAndy123",
+        "IllIIllIllIllII",
+        "github-actions[bot]",
+        "icpryde",
+        "nnastasi",
+        "nunoo"
+      ],
+      "has_unknown_author_commits": false,
+      "hard_flag": false,
+      "summary": "57 commits by 6 authors. 0 new author(s): none. "
+    },
+    {
+      "module": "code_review",
+      "ok": true,
+      "code_owner": "Apollo-Reborn",
+      "code_repo": "Apollo-Reborn",
+      "base_ref": "v1.15.11_4.0.1",
+      "head_ref": "v1.15.11_4.1.0",
+      "llm_used": true,
+      "capped": true,
+      "reviews": [
+        {
+          "sha": "43679c662b1d276c7cb19f9a187678e297f60e18",
+          "title": "Update distribution sources for v1.15.11_4.0.1",
+          "author": "github-actions[bot]",
+          "files_touched": [
+            "apps.json",
+            "apps_glass.json",
+            "apps_glass_icons.json",
+            "apps_noext.json",
+            "apps_noext_glass.json",
+            "apps_noext_glass_icons.json",
+            "release-manifest.json"
+          ],
+          "kind": "config",
+          "areas": [
+            "build",
+            "deps",
+            "networking"
+          ],
+          "summary": "Automated bot update of the sideload distribution source JSON files and release manifest for version v1.15.11_4.0.1. Changes are version entries and metadata (likely download URLs, sizes, hashes) for the new release. The diff contents were not provided, so specifics are not verifiable here.",
+          "security_implications": "These files point users to downloadable IPA artifacts; download URLs and checksums/sizes should be verified to point to the project's own release assets.",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none)",
+          "risk_signals": [
+            "automated bot commit modifying download source/manifest files",
+            "diff not shown, so URLs/hashes unverified"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/43679c662b1d276c7cb19f9a187678e297f60e18",
+          "short_sha": "43679c66"
+        },
+        {
+          "sha": "ab15313d8509aa0a57a602c915ee32774488a993",
+          "title": "Update prompt: fit the summary and chooser on short screens (#1600)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloUpdatePromptViewController.m"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Adjusts layout of the update prompt view controller so the summary and chooser fit on short screens. Changes are limited to a single view controller file.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Layout-only changes; minor risk of constraint/layout glitches but no crash-prone logic evident.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/ab15313d8509aa0a57a602c915ee32774488a993",
+          "short_sha": "ab15313d"
+        },
+        {
+          "sha": "8b977dd2baf9f191fa695b374dd47f724104ce1a",
+          "title": "What's New: span the Continue button across the sheet like the rest of the content (#1598)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloWhatsNew.xm"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Small layout tweak making the Continue button on the What's New sheet span the full content width. 4 lines added, 2 removed.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none)",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/8b977dd2baf9f191fa695b374dd47f724104ce1a",
+          "short_sha": "8b977dd2"
+        },
+        {
+          "sha": "33fba85288606ebd684a1dc376aa8cb7746072c2",
+          "title": "Fix subreddit header shortcuts with customized action menus (#1596)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloActionMenu.h",
+            "src/ApolloActionMenu.xm",
+            "src/ApolloNativeActionMenus.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "ipc"
+          ],
+          "summary": "Fixes subreddit header shortcut handling when users have customized action menus, by adding a small piece of state/API in the action menu hooks. Small change (13 additions) in runtime hook code.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Touches Objective-C runtime hooks (Logos), so there is minor risk of unexpected behavior, but the change is small.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/33fba85288606ebd684a1dc376aa8cb7746072c2",
+          "short_sha": "33fba852"
+        },
+        {
+          "sha": "50251b7abd277aa391c3be6a43749878a3d959b3",
+          "title": "Add new-comment jump button navigation (#1506)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "Makefile",
+            "src/ApolloActionMenu.h",
+            "src/ApolloActionMenu.xm",
+            "src/ApolloActionMenuLayout.m",
+            "src/ApolloCommentNavigationModel.h",
+            "src/ApolloCommentNavigationModel.m",
+            "src/ApolloCommentNavigator.h",
+            "src/ApolloCommentNavigator.xm",
+            "src/ApolloCommentNavigatorUI.xm",
+            "src/ApolloNativeActionMenus.xm",
+            "src/ApolloState.h",
+            "src/ApolloState.m",
+            "src/Tweak.xm",
+            "src/UserDefaultConstants.h",
+            "src/settings/ApolloSettingsSearch.m",
+            "tests/comment_navigation_tests.m",
+            "tests/run_comment_navigation_tests.sh"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "storage",
+            "threading",
+            "build"
+          ],
+          "summary": "Adds a feature with a floating button to jump between new comments in a thread, with a navigation model, a large hook-based navigator (~700 lines), UI, a settings toggle persisted in UserDefaults, a settings search entry, and unit tests. Makefile updated to compile the new files.",
+          "security_implications": "No network, auth, or crypto changes evident; the large amount of new runtime-hooking code warrants normal review.",
+          "privacy_implications": "Adds one UserDefaults preference key; no new data collection or transmission evident.",
+          "safety_implications": "Substantial new hooks into comment view/scroll code could introduce crashes, main-thread or retain-cycle issues, though tests cover the navigation model.",
+          "risk_signals": [
+            "~700-line new hook file",
+            "Makefile modified",
+            "new UserDefaults key"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/50251b7abd277aa391c3be6a43749878a3d959b3",
+          "short_sha": "50251b7a"
+        },
+        {
+          "sha": "3c740d927b4483b97345e26c36322f815137795a",
+          "title": "Make Hidden & Deleted match native Apollo look (#1485)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "Makefile",
+            "src/ApolloBannedProfile.xm",
+            "src/ApolloHiddenContentData.h",
+            "src/ApolloHiddenContentData.m",
+            "src/ApolloHiddenContentMedia.h",
+            "src/ApolloHiddenContentMedia.m",
+            "src/ApolloHiddenContentMediaBridge.swift",
+            "src/ApolloHiddenContentMenu.xm",
+            "src/ApolloHiddenContentNative.h",
+            "src/ApolloHiddenContentNative.xm",
+            "src/ApolloHiddenContentViewController.h",
+            "src/ApolloHiddenContentViewController.m",
+            "src/ApolloLiquidGlass.xm",
+            "src/ApolloRecentlyRead.xm",
+            "src/ApolloUpvotedPostsFeed.h",
+            "src/ApolloUpvotedPostsFeed.m",
+            "src/ApolloUserProfileCache.m",
+            "src/UserDefaultConstants.h"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "storage",
+            "networking",
+            "build"
+          ],
+          "summary": "Large rewrite of the Hidden & Deleted content screen to reuse Apollo's native views instead of a custom view controller (about 1,000 lines of custom UI removed, about 800 lines of new hooks added). Adds a new upvoted-posts feed helper and extends the hidden-content data layer. Also removes the custom media helper and Swift bridge code and adjusts the Makefile and user-default constants.",
+          "security_implications": "(none) apparent, though the new data and feed code makes Reddit API requests and should be checked for correct handling of fetched content.",
+          "privacy_implications": "Handles locally cached hidden and deleted content and a new upvoted-posts feed fetch, with new UserDefaults keys; worth confirming that no new data leaves the device beyond the usual Reddit calls.",
+          "safety_implications": "Large refactor with heavy runtime hooking of native Apollo classes may cause crashes if class or selector assumptions fail; removal of the media helper could regress media display.",
+          "risk_signals": [
+            "2900-line change",
+            "new runtime hooks into native view classes",
+            "new feed fetching code",
+            "new UserDefaults keys"
+          ],
+          "severity": "medium",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/3c740d927b4483b97345e26c36322f815137795a",
+          "short_sha": "3c740d92"
+        },
+        {
+          "sha": "672161f30a1e5d856572671fd3eabaf98377353f",
+          "title": "Fix return button styling in classic navigation bars (#1601)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloScrollToTop.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Fixes the styling of the back/return button in classic (non-Liquid Glass) navigation bars. Small change confined to the scroll-to-top hook.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none) beyond the minor risk of a hook affecting nav bar behavior.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/672161f30a1e5d856572671fd3eabaf98377353f",
+          "short_sha": "672161f3"
+        },
+        {
+          "sha": "bf9ad2a9b8cb77c2b17dd0afed0079f2f1165a03",
+          "title": "Fix account switcher button colors in classic builds (#1605)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloAccountSwitcherViewController.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Adjusts button colors in the account switcher for classic builds. Adds 11 lines of UI styling.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none)",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/bf9ad2a9b8cb77c2b17dd0afed0079f2f1165a03",
+          "short_sha": "bf9ad2a9"
+        },
+        {
+          "sha": "939b8a15b82add2066d6e04e27de477c8b4b8905",
+          "title": "Account switcher: open as the native sheet inside posts too (#1616)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloAccountSwitcherViewController.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Makes the account switcher present as a native sheet when opened from within a post, because the CommentsViewController path bypassed the existing hook. The account manager now answers the presentation style, delegate and size itself, and the detents are set on each presentation.",
+          "security_implications": "(none) \u2014 touches the account switcher UI only, with no change to credential or token handling.",
+          "privacy_implications": "(none)",
+          "safety_implications": "Adds presentation delegate methods on the account manager; low risk of presentation edge cases.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/939b8a15b82add2066d6e04e27de477c8b4b8905",
+          "short_sha": "939b8a15"
+        },
+        {
+          "sha": "c682b82fde62819235d828188c52c98d02e29299",
+          "title": "Fix shortcut reordering in classic settings (#1617)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/settings/ApolloSettingsShortcutsViewController.m"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Fixes drag-to-reorder of shortcuts in the classic settings screen by adding 44 lines to the shortcuts view controller.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none) beyond minor risk of table reorder index handling bugs.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/c682b82fde62819235d828188c52c98d02e29299",
+          "short_sha": "c682b82f"
+        },
+        {
+          "sha": "f662a0d5c3401cc6bea078d2c728b0389add0b9e",
+          "title": "Fix subreddit search bar and scroll-hidden bars in the classic build (#1618)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloAutoHideTabBar.xm",
+            "src/ApolloSearchInPlace.xm",
+            "src/ApolloSubredditHeaders.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "threading"
+          ],
+          "summary": "Fixes layout and behavior of the subreddit search bar and scroll-hidden bars (tab bar/nav bars) in the classic build. Mostly adds UIKit hooks and layout logic in ApolloSearchInPlace (about 166 lines added) plus small additions to the auto-hide tab bar and subreddit headers.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Larger runtime hooking and layout changes in UIKit views could cause crashes or layout glitches if view hierarchy assumptions fail, but the scope is UI-only.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/f662a0d5c3401cc6bea078d2c728b0389add0b9e",
+          "short_sha": "f662a0d5"
+        },
+        {
+          "sha": "ea6e4fb69c9cd0e8e9ef27ea537232441884a5d0",
+          "title": "Use Apollo's native action sheet for the own-profile \"...\" in standard builds (#1606)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloNativeActionMenus.xm",
+            "src/ApolloProfileMoreMenu.h",
+            "src/ApolloProfileMoreMenu.xm"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Makes the own-profile \"...\" menu use Apollo's native action sheet in standard builds instead of the replacement menu. Adds a small header and about 115 lines of menu-construction and hook logic.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Hooks into Apollo's private action sheet classes, so a mismatch with internal APIs could cause crashes, but the change is limited to the menu UI.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/ea6e4fb69c9cd0e8e9ef27ea537232441884a5d0",
+          "short_sha": "ea6e4fb6"
+        },
+        {
+          "sha": "4a80e92b21803707a00aa5968541744f63021311",
+          "title": "Fix settings row sizing in the classic build (#1603)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/settings/ApolloSettings.xm",
+            "src/settings/ApolloSettingsForm.m",
+            "src/settings/ApolloSettingsShortcutsViewController.m",
+            "src/settings/ApolloSettingsTableViewController.h",
+            "src/settings/ApolloSettingsTableViewController.m",
+            "src/settings/CustomAPIViewController.m",
+            "src/settings/README.md"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Fixes table row sizing in the settings screens for the classic build by adding row height and layout handling in the settings table view controllers and form code. Includes a README note. CustomAPIViewController, which handles API credentials UI, is touched only for sizing.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none)",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/4a80e92b21803707a00aa5968541744f63021311",
+          "short_sha": "4a80e92b"
+        },
+        {
+          "sha": "f06de3c09208634156390cdf1cf7cd230fa5c3e9",
+          "title": "Route more hot/new/rising feeds and morechildren through oauth (#1657)",
+          "author": "DeltAndy123",
+          "files_touched": [
+            "docs/keyless-routes.md",
+            "keyless-routes.json",
+            "src/ApolloWebJSONRoutes.m",
+            "tests/web_json_routes_tests.m"
+          ],
+          "kind": "feature",
+          "areas": [
+            "networking",
+            "auth"
+          ],
+          "summary": "Expands the set of Reddit requests (more hot/new/rising feed variants and morechildren) that are routed through the oauth path per the keyless-routes config. Updates the route table JSON, routing logic, docs, and extensive tests.",
+          "security_implications": "Changes which endpoints are sent via the oauth route versus the web JSON route, affecting how requests are authenticated and which hosts receive them.",
+          "privacy_implications": "Routing more requests through a different path may change which requests carry auth tokens or identifiers to Reddit endpoints.",
+          "safety_implications": "Route-matching changes could misroute requests and cause feed load failures, but they are covered by substantial added tests.",
+          "risk_signals": [
+            "keyless-routes.json route table changed",
+            "more requests routed through oauth"
+          ],
+          "severity": "medium",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/f06de3c09208634156390cdf1cf7cd230fa5c3e9",
+          "short_sha": "f06de3c0"
+        },
+        {
+          "sha": "45b74e9d98d030c549e8c631328e6d18162866d8",
+          "title": "Add a Classic / Modern choice for the subreddit switcher (#1604)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloDuoSplitView.h",
+            "src/ApolloDuoSplitView.xm",
+            "src/ApolloLiquidGlass.xm",
+            "src/ApolloScrollToTop.xm",
+            "src/ApolloState.h",
+            "src/ApolloState.m",
+            "src/ApolloSubredditSwitcherSheet.h",
+            "src/ApolloSubredditSwitcherSheet.xm",
+            "src/Tweak.xm",
+            "src/UserDefaultConstants.h",
+            "src/settings/CustomAPIViewController.m"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "storage"
+          ],
+          "summary": "Adds a user setting to choose between a classic and modern subreddit switcher, with about 230 lines of new switcher sheet code. Adds a UserDefaults key and state flag and a settings control, with small adjustments to the split view, liquid glass, and scroll-to-top code.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Adds a persisted UserDefaults preference and new UI paths; low crash risk from the larger switcher sheet changes.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/45b74e9d98d030c549e8c631328e6d18162866d8",
+          "short_sha": "45b74e9d"
+        },
+        {
+          "sha": "d917734fa009830cbaaab36db6238746bbf10749",
+          "title": "Slide the nav title left instead of truncating it next to a near-center pill (#1632)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloLiquidGlass.xm",
+            "src/ApolloNavigationTitleGeometry.h",
+            "tests/ipad/navigation-title-geometry.c"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Adjusts navigation title layout geometry so the title shifts left rather than truncating when a pill control sits near center. Adds a geometry helper in the header, applies it in the liquid glass hook, and extends a C unit test.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Pure layout arithmetic with test coverage; minimal risk beyond possible layout glitches.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/d917734fa009830cbaaab36db6238746bbf10749",
+          "short_sha": "d917734f"
+        },
+        {
+          "sha": "91d5d75df50380f18fc5ac25e2a098869254da91",
+          "title": "Show the relaunch Touch ID prompt once the scene is active (#1633)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "Makefile",
+            "src/ApolloPasscodeLockPrompt.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "auth",
+            "ui",
+            "build",
+            "threading"
+          ],
+          "summary": "Adds a new hook file (111 lines) and registers it in the Makefile so the biometric (Touch ID) prompt for the passcode lock is presented on relaunch only once the scene is active. This fixes timing of the auth prompt via scene lifecycle handling.",
+          "security_implications": "Touches the app's passcode/biometric lock flow, so timing or hooking errors could cause the lock prompt to be skipped or shown incorrectly; it appears to only change when the prompt is triggered, not the authentication itself.",
+          "privacy_implications": "(none)",
+          "safety_implications": "New runtime hooks on app/scene lifecycle could cause double prompts or race conditions if state is mishandled.",
+          "risk_signals": [
+            "new auth-related hook file",
+            "biometric prompt timing change",
+            "Makefile addition"
+          ],
+          "severity": "medium",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/91d5d75df50380f18fc5ac25e2a098869254da91",
+          "short_sha": "91d5d75d"
+        },
+        {
+          "sha": "e4a877e659da9504b449a113f7ccda4e4decec10",
+          "title": "Duo: show comment swipe action icons in the split (#1634)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloDuoSplitView.xm"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Adds 38 lines to the Duo split view code so comment swipe action icons display correctly in the split layout. UI-only rendering fix.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Minor UI hook changes; low crash risk.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/e4a877e659da9504b449a113f7ccda4e4decec10",
+          "short_sha": "e4a877e6"
+        },
+        {
+          "sha": "603c06a729c93ec456cacd7bbf916423d383827c",
+          "title": "Duo: keep full-size media in the Focused feed (#1652)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloMediaHinge.xm"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Small tweak (3 additions, 1 deletion) to media hinge logic so the Focused feed on Duo keeps full-size media rather than a compact layout.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none)",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/603c06a729c93ec456cacd7bbf916423d383827c",
+          "short_sha": "603c06a7"
+        },
+        {
+          "sha": "58cb52da51d9ca2d4c1ceab208ce0100d31d0129",
+          "title": "Fix subreddit banners running under the side rail on the closed iPhone Duo (#1655)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloImmersiveHeaderBackground.m",
+            "src/ApolloSubredditHeaders.xm"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Adjusts subreddit header banner frame/inset calculations so banners don't extend beneath the side rail on a closed iPhone Duo configuration.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Layout math changes in header views; low risk of layout glitches.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/58cb52da51d9ca2d4c1ceab208ce0100d31d0129",
+          "short_sha": "58cb52da"
+        },
+        {
+          "sha": "a1fb131c79b400026b486473659c4c8984d14ad8",
+          "title": "PR rules for outside contributors, with a check that closes PRs missing them (#1629)",
+          "author": "icpryde",
+          "files_touched": [
+            ".github/pull_request_template.md",
+            ".github/scripts/pr-rules-check.js",
+            ".github/workflows/pr-rules-check.yml",
+            "CONTRIBUTING.md",
+            "tests/pr_rules_check_tests.js",
+            "tests/run_pr_rules_check_tests.sh"
+          ],
+          "kind": "config",
+          "areas": [
+            "build",
+            "permissions",
+            "deps"
+          ],
+          "summary": "Adds a PR template, contributing rules, and a pull_request_target GitHub workflow that validates outside-contributor PR descriptions. PRs missing required info are labeled, commented on and closed; they reopen when fixed or when a maintainer adds a label. Includes tests.",
+          "security_implications": "Uses pull_request_target, which runs with a privileged token, but the message states nothing from the PR is checked out or run; the script only parses PR body text, so the main risk is workflow permission scope and body-parsing robustness, which merits a glance.",
+          "privacy_implications": "(none)",
+          "safety_implications": "Automation closes PRs automatically, so false positives could close legitimate contributions; the second commit fix already addressed one such parsing case.",
+          "risk_signals": [
+            "pull_request_target",
+            "automated PR close/reopen",
+            "write-scoped token"
+          ],
+          "severity": "medium",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/a1fb131c79b400026b486473659c4c8984d14ad8",
+          "short_sha": "a1fb131c"
+        },
+        {
+          "sha": "214fdf808cc089b6a82bbbdc4e60494dd0bc4bb2",
+          "title": "Native search bar: skip reveal checks for a screen being torn down (#1515)",
+          "author": "nnastasi",
+          "files_touched": [
+            "src/ApolloSearchNativeBar.xm",
+            "tests/native_search_vc_lookup_tests.m",
+            "tests/run_native_search_vc_lookup_tests.sh"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "threading"
+          ],
+          "summary": "Fixes a crash and freeze where a weak reference was taken to a view controller that was deallocating. The reveal check is now skipped for off-screen tables, and deallocating view controllers are never returned from the lookup. Adds tests.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Reduces a fatal crash and a crash-reporter deadlock caused by weak references to deallocating objects; low-risk defensive guards.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/214fdf808cc089b6a82bbbdc4e60494dd0bc4bb2",
+          "short_sha": "214fdf80"
+        },
+        {
+          "sha": "612045610a92a8e796c2eecbbf271b8af9f71ffb",
+          "title": "All+: show NSFW posts in r/all the way old Reddit did (#1472)",
+          "author": "nnastasi",
+          "files_touched": [
+            "Makefile",
+            "src/ApolloAllPlusMerge.h",
+            "src/ApolloAllPlusMerge.m",
+            "src/ApolloAllPlusNSFW.h",
+            "src/ApolloAllPlusNSFW.xm",
+            "src/ApolloState.h",
+            "src/ApolloState.m",
+            "src/ApolloWebJSONIdentity.xm",
+            "src/Tweak.xm",
+            "src/UserDefaultConstants.h",
+            "src/settings/CustomAPIViewController.m",
+            "tests/allplus_feed_tests.m",
+            "tests/allplus_merge_tests.m",
+            "tests/allplus_slider_tests.m",
+            "tests/fixtures/allplus_conformance.json",
+            "tests/run_allplus_feed_tests.sh",
+            "tests/run_allplus_merge_tests.sh",
+            "tests/run_allplus_slider_tests.sh"
+          ],
+          "kind": "feature",
+          "areas": [
+            "networking",
+            "storage",
+            "threading",
+            "auth",
+            "ui"
+          ],
+          "summary": "Adds an opt-in (off by default) All+ feature that runs a background Reddit NSFW search and merges results into r/all listings by hot rank, rewriting listing JSON. State is buffered and cached per account on a serial queue, with a settings UI and a boost slider. Includes tests.",
+          "security_implications": "Makes extra authenticated requests to Reddit using the account's bearer or web session, and the commit binds cached data to the account to avoid cross-account leakage, which is a real auth-adjacent change worth review.",
+          "privacy_implications": "Issues additional Reddit searches on the user's behalf, with candidate data cached in memory for about ten minutes and keyed by username; this goes only to Reddit and is opt-in.",
+          "safety_implications": "Concurrent background fetches and shared state on a serial queue with generation counters; rewrites feed JSON, but falls back to unmodified r/all on failure.",
+          "risk_signals": [
+            "rewrites listing JSON",
+            "account-bound cache",
+            "background authenticated search",
+            "per-account username keying"
+          ],
+          "severity": "medium",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/612045610a92a8e796c2eecbbf271b8af9f71ffb",
+          "short_sha": "61204561"
+        },
+        {
+          "sha": "985906a67417ce90a75a5a1b269bbc9122822803",
+          "title": "Duo: swipe anywhere to go back when Disable Left Swipes is on (#1476)",
+          "author": "nnastasi",
+          "files_touched": [
+            "src/ApolloDuoNavigationGestures.m",
+            "src/ApolloDuoSplitView.h",
+            "src/ApolloDuoSplitView.xm",
+            "src/ApolloForwardSwipeExpiry.xm",
+            "tests/duo_back_swipe_tests.m",
+            "tests/run_duo_back_swipe_tests.sh"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui"
+          ],
+          "summary": "On Duo split view, a right swipe anywhere in a pane now acts as Back when Disable Left Swipes is on, closes a paired thread first, and leaves a visited profile. A companion pan cancels the row touch to drop the highlight. Extensive tests added.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Gesture recognizer and navigation-stack changes in swizzled view code could cause unexpected navigation or gesture conflicts, but nothing security-relevant.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/985906a67417ce90a75a5a1b269bbc9122822803",
+          "short_sha": "985906a6"
+        },
+        {
+          "sha": "dd66238ff4f1385393cd9dc4d4abe62318d47064",
+          "title": "Route /api/info through oauth (#1666)",
+          "author": "DeltAndy123",
+          "files_touched": [
+            "docs/keyless-routes.md",
+            "keyless-routes.json",
+            "src/ApolloChatsFilter.xm",
+            "src/ApolloWebJSONRoutes.m",
+            "tests/web_json_routes_tests.m"
+          ],
+          "kind": "fix",
+          "areas": [
+            "networking",
+            "auth"
+          ],
+          "summary": "Changes the /api/info route to go through the oauth path instead of the keyless web JSON path, updating the route table, docs, chats filter and tests.",
+          "security_implications": "Alters which requests use the oauth bearer versus the keyless web path for an existing Reddit endpoint, with no new endpoint introduced.",
+          "privacy_implications": "Authenticated oauth requests rather than keyless web requests may attach account identity to /api/info lookups, though they go to the same Reddit host.",
+          "safety_implications": "Route-table change with tests updated; low regression risk.",
+          "risk_signals": [
+            "auth routing change"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/dd66238ff4f1385393cd9dc4d4abe62318d47064",
+          "short_sha": "dd66238f"
+        },
+        {
+          "sha": "38679c6983e1ae3af6d6eeea31948ea34f8042c1",
+          "title": "Fix the account switcher title sitting off-center on the closed iPhone Duo (#1645)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloAccountSwitcherViewController.xm",
+            "src/ApolloDuoRail.h",
+            "src/ApolloLiquidGlass.xm",
+            "src/ApolloNavigationTitlePresentation.xm"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Adjusts layout of the account switcher title so it is centered on the closed iPhone Duo device posture. Adds a small helper declaration in ApolloDuoRail.h and minor tweaks to liquid glass and navigation title code.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none)",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/38679c6983e1ae3af6d6eeea31948ea34f8042c1",
+          "short_sha": "38679c69"
+        },
+        {
+          "sha": "9efbd95381940c3ebc11a32bf944d386852dd1ae",
+          "title": "Duo: keep scrolling responsive right after folding (#1497)",
+          "author": "nnastasi",
+          "files_touched": [
+            "src/ApolloDuoRail.xm",
+            "src/ApolloDuoSplitView.xm",
+            "tests/duo_fold_anchor_tests.m",
+            "tests/run_duo_fold_anchor_tests.sh"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "threading"
+          ],
+          "summary": "Drops the fold-anchor scroll restore once the table's pan gesture begins, so user scrolls after unfolding are not reverted. Also allows user interaction during the sidebar refit animation. Adds unit tests with a runner script.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Gesture and anchor-state handling changed in UI code; low risk, covered by new tests.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/9efbd95381940c3ebc11a32bf944d386852dd1ae",
+          "short_sha": "9efbd953"
+        },
+        {
+          "sha": "d7dcb95edb4b82f981b221b9bcdb2117bdaf98c1",
+          "title": "Duo: forget the forward page the split moves when it opens a subreddit (#1489)",
+          "author": "nnastasi",
+          "files_touched": [
+            "src/ApolloDuoSplitView.xm",
+            "tests/duo_forward_reroot_tests.m",
+            "tests/run_duo_forward_reroot_tests.sh"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui"
+          ],
+          "summary": "When the split view moves a navigation stack via setViewControllers, it now runs Apollo's native forward-page wipe so stale forward pages are not re-pushed. Adds tests and a runner script.",
+          "security_implications": "(none)",
+          "privacy_implications": "Clears stale forward navigation history, which has a marginal benefit and no new data collection.",
+          "safety_implications": "Invokes a native Apollo method through hooks; a mismatch could crash, but the change is small and tested.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/d7dcb95edb4b82f981b221b9bcdb2117bdaf98c1",
+          "short_sha": "d7dcb95e"
+        },
+        {
+          "sha": "dce8576104dd2bf37b1a016da5d8a40f857e525b",
+          "title": "Fix Duo rail overflow with Moderator and Translation (#1473)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloActionMenu.h",
+            "src/ApolloActionMenu.xm",
+            "src/ApolloClasses.h",
+            "src/ApolloClasses.m",
+            "src/ApolloNativeActionMenus.h",
+            "src/ApolloNativeActionMenus.xm",
+            "src/ApolloNavigationActions.xm",
+            "src/ApolloSearchNativeBar.xm",
+            "src/ApolloSimDebugTap.xm",
+            "src/ApolloTranslation.xm",
+            "tests/duo_system_overflow_tests.m",
+            "tests/run_duo_system_overflow_tests.sh"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "ipc"
+          ],
+          "summary": "Reworks how the Duo rail handles overflow of system actions such as Moderator and Translation, mostly through the navigation actions and action menu code. Adds a debug tap helper in ApolloSimDebugTap.xm and tests.",
+          "security_implications": "(none)",
+          "privacy_implications": "Touches Translation UI code but does not appear to change what text is sent or where.",
+          "safety_implications": "Large changes to navigation action hooks could cause UI regressions; the debug tap code should be confirmed as simulator-only and not active in release builds.",
+          "risk_signals": [
+            "ApolloSimDebugTap.xm adds 92 lines of debug input code"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/dce8576104dd2bf37b1a016da5d8a40f857e525b",
+          "short_sha": "dce85761"
+        },
+        {
+          "sha": "17eafc96e72623021b44e95557636506d74a5604",
+          "title": "Interface: add an American/British spelling setting (#1648)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "Makefile",
+            "src/ApolloGalleryImageViewer.m",
+            "src/ApolloGoogleSearchViewController.m",
+            "src/ApolloImgChestUpload.m",
+            "src/ApolloInlineLinkPreviews.xm",
+            "src/ApolloMultiredditEdit.xm",
+            "src/ApolloProfileSocialLinks.m",
+            "src/ApolloRedditMediaUpload.m",
+            "src/ApolloSaveAllMedia.xm",
+            "src/ApolloSpelling.h",
+            "src/ApolloSpelling.xm",
+            "src/ApolloSubredditHeaders.xm",
+            "src/ApolloSubredditHighlights.xm",
+            "src/ApolloSubredditIndexPolish.xm",
+            "src/ApolloSubredditSwitcherSheet.xm",
+            "src/ApolloThemeAI.m",
+            "src/ApolloThemeAISheets.m",
+            "src/ApolloThemeManagerViewController.m",
+            "src/ApolloThemeStore.m",
+            "src/ApolloUserAvatars.xm",
+            "src/ApolloUserFlair.xm",
+            "src/UserDefaultConstants.h",
+            "src/ipad/ApolloIPadLayoutWelcome.m",
+            "src/ipad/ApolloPaneSidebar.m",
+            "src/settings/ApolloSettingsForm.m",
+            "src/settings/ApolloSettingsGeneralTable.xm",
+            "src/settings/ApolloSettingsSearch.m",
+            "src/settings/ApolloSetupAssistant.m",
+            "src/settings/ApolloSetupPreset.m",
+            "src/settings/ApolloSiriSettingsViewController.m",
+            "src/settings/CustomAPIViewController.m",
+            "src/settings/TranslationSettingsViewController.m"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "storage",
+            "build"
+          ],
+          "summary": "Adds a user setting to choose American or British spelling, implemented in a new ApolloSpelling module. The module likely hooks string lookups, and many UI strings across the app were changed to use it. Adds a new user default key and a Makefile entry.",
+          "security_implications": "(none)",
+          "privacy_implications": "Adds a local preference stored in user defaults; no new network or telemetry is evident.",
+          "safety_implications": "Broad string-rewriting hooks across many files could cause unexpected text changes or crashes if they are applied to non-UI strings such as API payloads or identifiers.",
+          "risk_signals": [
+            "405-line new hooking module",
+            "touches upload and API-related files (ApolloImgChestUpload.m, ApolloRedditMediaUpload.m, CustomAPIViewController.m)"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/17eafc96e72623021b44e95557636506d74a5604",
+          "short_sha": "17eafc96"
+        },
+        {
+          "sha": "987ec4e6ecb2ad34f4160672cded83740b0eaac2",
+          "title": "Open the subreddit list's delete confirmation at the Delete button (#1677)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloNativeActionMenus.h",
+            "src/ApolloNativeActionMenus.xm",
+            "src/ApolloSubredditListEditing.xm"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Anchors the delete confirmation in the subreddit list at the Delete button instead of a default location. Adds a helper in the native action menus code and updates the subreddit list editing hook to use it.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Touches a destructive-action confirmation flow, but only changes its presentation anchor; a nil or stale source view could cause a presentation glitch.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/987ec4e6ecb2ad34f4160672cded83740b0eaac2",
+          "short_sha": "987ec4e6"
+        },
+        {
+          "sha": "12f06f776301ac8bfca71787cb2ea16dc70abe9d",
+          "title": "Duo: drag the divider between the feed and thread in split-view (#1672)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "Makefile",
+            "docs/duo-adjustable-divider.md",
+            "src/ApolloDuoDividerGeometry.h",
+            "src/ApolloDuoSplitDivider.h",
+            "src/ApolloDuoSplitDivider.m",
+            "src/ApolloDuoSplitView.xm",
+            "src/UserDefaultConstants.h",
+            "tests/duo_divider_geometry_tests.c",
+            "tests/run_duo_divider_geometry_tests.sh"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "storage",
+            "build"
+          ],
+          "summary": "Adds a draggable divider view for the Duo split-view layout, with geometry clamping logic, a documentation page, and unit tests in C. The divider position is persisted via new UserDefaults keys, and the Makefile is updated to compile the new source file.",
+          "security_implications": "(none)",
+          "privacy_implications": "Persists a divider position preference locally in UserDefaults; no identifiers or network use.",
+          "safety_implications": "Adds gesture and layout code in a hooked split view; geometry clamping is unit tested, but bad persisted values or rotation/size changes could cause layout issues.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/12f06f776301ac8bfca71787cb2ea16dc70abe9d",
+          "short_sha": "12f06f77"
+        },
+        {
+          "sha": "990694f7183c965477c122efe56a59922b168287",
+          "title": "Duo: keep the account key editor's Back and Clear inside the account sheet (#1683)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloAccountSwitcherViewController.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "auth"
+          ],
+          "summary": "Changes the account switcher so that the key editor's Back and Clear actions stay within the account sheet in Duo mode. Adds about 126 lines of navigation and presentation handling.",
+          "security_implications": "Touches the account key editor (API credential or account UI), but the diff only reports navigation changes; confirm that key handling and clearing behavior are unchanged.",
+          "privacy_implications": "(none)",
+          "safety_implications": "Clear is a destructive action on stored keys; routing changes could cause it to fire or dismiss unexpectedly.",
+          "risk_signals": [
+            "account key editor",
+            "Clear action"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/990694f7183c965477c122efe56a59922b168287",
+          "short_sha": "990694f7"
+        },
+        {
+          "sha": "becd5e909a13111d9694a6584210df31dfc23eff",
+          "title": "Duo: add the Focused feed layout to opened portrait and other tabs (#1682)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloDuoSplitView.xm",
+            "src/ApolloMediaHinge.xm",
+            "src/ApolloNavigationActions.xm",
+            "src/ApolloSearchNativeBar.h",
+            "src/ApolloSearchNativeBar.xm",
+            "src/ApolloState.h",
+            "src/ApolloState.m",
+            "src/Tweak.xm",
+            "src/UserDefaultConstants.h"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "storage"
+          ],
+          "summary": "Extends the Focused feed layout in Duo mode to portrait and other tabs. This renames or adjusts state flags and UserDefaults constants across several files and updates layout logic.",
+          "security_implications": "(none)",
+          "privacy_implications": "Modifies local preference keys, with no new data collection or network use.",
+          "safety_implications": "Renaming or changing UserDefaults keys may reset or misread existing user settings, and the broad layout changes may cause regressions in hooked view controllers.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/becd5e909a13111d9694a6584210df31dfc23eff",
+          "short_sha": "becd5e90"
+        },
+        {
+          "sha": "762b7252f151d45538ff2dbc451db730e3e3f912",
+          "title": "Keep the scroll return button round, in place and through a cancelled swipe-back  (#1678)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloScrollToTop.xm",
+            "src/ApolloSearchNativeBar.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Fixes the scroll-to-top button's shape and position, and its behavior when a swipe-back gesture is cancelled. Includes minor cleanup in the search bar code.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "UI-only layout and transition handling; minimal risk.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/762b7252f151d45538ff2dbc451db730e3e3f912",
+          "short_sha": "762b7252"
+        },
+        {
+          "sha": "a2401328f6abe80b086e7ae4503ccb698b53c26f",
+          "title": "Duo: open to the subreddit list when Default Reddit to Load is Lists (#1676)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloDuoSplitView.xm",
+            "src/ApolloScrollToTop.xm",
+            "tests/duo_profile_navigation_tests.m"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Makes the Duo split view open to the subreddit list when the user's default-load preference is Lists. Adds startup/navigation logic in the Duo split view hook, with a small adjustment in the scroll-to-top code and a test addition.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Hooks into view controller startup/navigation; a minor risk of UI state bugs but no persistence or threading changes.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/a2401328f6abe80b086e7ae4503ccb698b53c26f",
+          "short_sha": "a2401328"
+        },
+        {
+          "sha": "6abfda3eb0eeba6602ef07bb4b7f86e9efef917a",
+          "title": "Duo: Back, thread close and the subreddit list follow the finger (#1656)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloDuoNavigationGestures.h",
+            "src/ApolloDuoNavigationGestures.m",
+            "src/ApolloDuoPaneDrag.h",
+            "src/ApolloDuoSplitView.h",
+            "src/ApolloDuoSplitView.xm",
+            "src/ApolloMediaHinge.xm",
+            "src/ApolloSubredditHighlights.xm",
+            "tests/duo_back_swipe_tests.m",
+            "tests/duo_pane_drag_tests.c",
+            "tests/duo_profile_navigation_tests.m",
+            "tests/run_duo_back_swipe_tests.sh",
+            "tests/run_duo_pane_drag_tests.sh"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "threading"
+          ],
+          "summary": "Adds interactive, finger-tracking gesture handling for Duo back navigation, thread close and the subreddit list pane, including a new pane-drag helper header. Large change (~1.4k lines in the split view) with accompanying unit tests and test runner scripts.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Large gesture/animation state machine with many view hierarchy manipulations raises risk of stuck UI states or crashes if gestures are cancelled mid-transition, though tests were added.",
+          "risk_signals": [
+            "large swizzling/hook change"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/6abfda3eb0eeba6602ef07bb4b7f86e9efef917a",
+          "short_sha": "6abfda3e"
+        },
+        {
+          "sha": "241fbebbaaea6ddc721a35330fa8034155390c71",
+          "title": "Duo: keep the comment jump button in place during a swipe back (#1699)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloDuoRail.xm",
+            "src/ApolloDuoRailCore.m",
+            "src/ApolloDuoRailLayout.h",
+            "tests/duo_rail_layout_tests.c"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Adjusts rail layout so the comment jump button stays fixed during a swipe-back gesture. Includes a layout helper change and a test.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none)",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/241fbebbaaea6ddc721a35330fa8034155390c71",
+          "short_sha": "241fbebb"
+        },
+        {
+          "sha": "799906bad681d3a5f85cbbd08a7aa16ad6f5210a",
+          "title": "Duo: keep Edit and Add in the closed rail (#1688)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloDuoSubsChrome.m",
+            "src/ApolloNavigationActions.xm"
+          ],
+          "kind": "ui",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Keeps the Edit and Add controls visible in the collapsed Duo rail by reworking the subs chrome layout code. Small related tweak in navigation actions.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "(none)",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/799906bad681d3a5f85cbbd08a7aa16ad6f5210a",
+          "short_sha": "799906ba"
+        },
+        {
+          "sha": "c61f5f324f73e809a29e390005fca76fe5b1ba05",
+          "title": "Tab bar: Tint Tab Bar Icons and Accent Navigation Buttons (#1684)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "Makefile",
+            "src/ApolloAccountSwitcherViewController.xm",
+            "src/ApolloClasses.h",
+            "src/ApolloClasses.m",
+            "src/ApolloDuoSplitView.xm",
+            "src/ApolloDuoSubsChrome.m",
+            "src/ApolloLiquidGlass.xm",
+            "src/ApolloNavigationActions.h",
+            "src/ApolloNavigationActions.xm",
+            "src/ApolloScrollToTop.xm",
+            "src/ApolloState.h",
+            "src/ApolloState.m",
+            "src/ApolloTabBarStyle.h",
+            "src/ApolloTabBarStyle.xm",
+            "src/ApolloThemeManagerViewController.m",
+            "src/ApolloTranslation.xm",
+            "src/Tweak.xm",
+            "src/UserDefaultConstants.h",
+            "src/settings/ApolloSettingsTabMenu.xm"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "storage",
+            "build"
+          ],
+          "summary": "Adds new settings to tint tab bar icons and accent navigation buttons, implemented via a new ApolloTabBarStyle module with hooks across several UI files and the theme manager. Adds two new user-default keys and a Makefile entry for the new source file.",
+          "security_implications": "(none)",
+          "privacy_implications": "Persists new UI-preference booleans in UserDefaults; no identifiers or data leave the device.",
+          "safety_implications": "Broad UIKit hooks (tab bar, nav buttons) across many screens could cause visual regressions or crashes on unexpected view hierarchies.",
+          "risk_signals": [
+            "new hooks across many UI classes"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/c61f5f324f73e809a29e390005fca76fe5b1ba05",
+          "short_sha": "c61f5f32"
+        },
+        {
+          "sha": "d48a1942f531e84129b501e510ba86d665bc7c0e",
+          "title": "Translation: keep short text Google can't place, and names it only re-spells (#1665) (#1675)",
+          "author": "icpryde",
+          "files_touched": [
+            "src/ApolloTranslation.xm",
+            "tests/run_translation_source_language_tests.sh",
+            "tests/translation_source_language_tests.mm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "networking",
+            "ui"
+          ],
+          "summary": "Adjusts the Google translation path so short text where Google's detection confidence is under 0.5 (or where the reply merely re-spells the original via accent or stretched-letter folding) is returned unchanged rather than marked as translated. Reads the confidence field from the gtx response and uses the system word breaker to count words. Adds harness tests.",
+          "security_implications": "(none)",
+          "privacy_implications": "No new data is sent; the existing Google translation request is unchanged and only the response handling differs.",
+          "safety_implications": "Parsing an additional response index (confidence) needs bounds and type checks, though the logic is local and tested.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/d48a1942f531e84129b501e510ba86d665bc7c0e",
+          "short_sha": "d48a1942"
+        },
+        {
+          "sha": "cef5da989ccefebe3a8ef4693dd301130b1f00cf",
+          "title": "Subreddit list: keep your subscriptions when Apollo's background refresh fails (#1674)",
+          "author": "icpryde",
+          "files_touched": [
+            "Makefile",
+            "src/ApolloSubscriptionRefreshGuard.h",
+            "src/ApolloSubscriptionRefreshGuard.m",
+            "src/ApolloWebJSONIdentity.xm",
+            "tests/listing_response_tests.m",
+            "tests/run_subscription_refresh_guard_tests.sh",
+            "tests/subscription_refresh_guard_tests.m"
+          ],
+          "kind": "fix",
+          "areas": [
+            "storage",
+            "threading"
+          ],
+          "summary": "Extends the guard that refuses to store an emptied subscription list after a failed page fetch to all accounts, not just API-Key-Free ones. The failure mark now lives in the delivering thread's thread dictionary instead of a global list or time window. Logic moves into a Foundation-only module with host-side tests.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Prevents data loss of persisted subscriptions on failed refresh, and thread-local scoping removes the shared state and lock, though correctness relies on the assumption that the completion chain runs synchronously on one thread.",
+          "risk_signals": [
+            "hooks the AccountManager store path for every account"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/cef5da989ccefebe3a8ef4693dd301130b1f00cf",
+          "short_sha": "cef5da98"
+        },
+        {
+          "sha": "77345f80df0a748c23e327f6b989c45e82b1a0a5",
+          "title": "Fix two navigation animation crashes: leaving the app mid-spring, and the nav bar crossfading during a push (#1630)",
+          "author": "icpryde",
+          "files_touched": [
+            "src/ApolloInterruptibleNavTransition.xm",
+            "src/ApolloNavigationActions.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "threading"
+          ],
+          "summary": "Stops calling stopAnimation: from the resign-active observer, instead letting a running spring finish and applying the collapse in its completion. Changes the push/pop spring initial velocity from (4,0) to (4,4) to avoid a UIKit path that sends -stiffness to a CABasicAnimation and aborts.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Removes two crash paths on iOS 27.2 related to UIViewPropertyAnimator and spring retargeting.",
+          "risk_signals": [],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/77345f80df0a748c23e327f6b989c45e82b1a0a5",
+          "short_sha": "77345f80"
+        },
+        {
+          "sha": "774107c8a7c8056369828901e0f94f4c078f0c93",
+          "title": "API keys: load More Replies (and Inbox reply parents) when oauth.reddit.com sends Reddit's block page (#1620)",
+          "author": "icpryde",
+          "files_touched": [
+            "src/ApolloSimDebugTap.xm",
+            "src/ApolloWebJSON.h",
+            "src/ApolloWebJSON.m",
+            "src/ApolloWebJSONIdentity.xm",
+            "src/ApolloWebJSONRoutes.h",
+            "src/ApolloWebJSONRoutes.m",
+            "src/Tweak.xm",
+            "tests/web_json_routes_tests.m"
+          ],
+          "kind": "fix",
+          "areas": [
+            "networking",
+            "auth"
+          ],
+          "summary": "When oauth.reddit.com returns a 403 block page for /api/info or /api/morechildren, the request hook retries the read in its /.json form and keeps using that form for the rest of the launch. The detection runs at the request chokepoint so direct callers (link previews, Hidden & Deleted, search) are covered. A sim-only debug command sends these reads without the token to reproduce the block.",
+          "security_implications": "Request rewriting at the network chokepoint changes endpoint paths for authenticated requests, and the sim-only tokenless debug path should be confirmed to be compiled out of release builds.",
+          "privacy_implications": "Same first-party Reddit host and data are used, with only the path form changed and the first refusal logged.",
+          "safety_implications": "A sticky per-launch route change falls back to the usual path if the /.json form is also refused, limiting failure risk.",
+          "risk_signals": [
+            "rewrites authenticated requests at the chokepoint",
+            "sim-only debug command that strips the token",
+            "works around a server-side block page"
+          ],
+          "severity": "medium",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/774107c8a7c8056369828901e0f94f4c078f0c93",
+          "short_sha": "774107c8"
+        },
+        {
+          "sha": "f184a52dab24cf04515757e06f2f3f47a522b587",
+          "title": "Open tweak links on Apollo builds that run the delegate as Firebase's GUL_ subclass (#1529) (#1619)",
+          "author": "icpryde",
+          "files_touched": [
+            "src/ApolloCommon.m",
+            "src/ApolloSwiftRuntime.h",
+            "tests/app_delegate_route_slot_tests.m",
+            "tests/run_app_delegate_route_slot_tests.sh"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "ipc"
+          ],
+          "summary": "Replaces an exact app-delegate class-name check with ApolloPointerIvarSlot, which accepts Apollo's class or a runtime subclass such as Firebase's GUL_ subclass and reads the ivar layout from Apollo's own class. Keeps the one-word check against apolloProProducts and logs the delegate class on refusal. Adds tests.",
+          "security_implications": "Relaxes a class check to accept subclasses and reads a raw ivar slot, mitigated by the retained layout sanity check.",
+          "privacy_implications": "(none)",
+          "safety_implications": "Raw pointer slot reads of a Swift object's layout could misbehave on unexpected layouts, but the retained validation and the tests reduce the risk.",
+          "risk_signals": [
+            "raw pointer ivar slot read",
+            "relaxed class-identity check"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/f184a52dab24cf04515757e06f2f3f47a522b587",
+          "short_sha": "f184a52d"
+        },
+        {
+          "sha": "a54ef92cf74cc570d9d8ce770f636ee646105ee7",
+          "title": "Inbox: open a reply with no search bar flash, no link pill and no bounce (#1602)",
+          "author": "icpryde",
+          "files_touched": [
+            "src/ApolloInboxCommentScroll.xm",
+            "src/ApolloInlineImageMetadata.h",
+            "src/ApolloInlineImageMetadata.m",
+            "src/ApolloInlineImages.xm",
+            "src/ApolloSearchNativeBar.xm",
+            "tests/inline_image_metadata_tests.m"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui",
+            "threading"
+          ],
+          "summary": "Fixes visual glitches when opening a linked comment thread: attaches the search bar scrolled away, and disables animation for Texture batch updates while the scroll hold is active. Also changes the inline-image suppression key so imgur card hosts (i.imgur.com) alias to imgur.com, and narrows the aliasing to only redd.it and imgur hosts. Adds unit tests for the key.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Swizzled batch-update animation behavior is changed while a hold is active; a bug there could leave animations disabled, but the effect is cosmetic. The narrowed host-key aliasing reduces cross-origin suppression collisions.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/a54ef92cf74cc570d9d8ce770f636ee646105ee7",
+          "short_sha": "a54ef92c"
+        },
+        {
+          "sha": "2564efcc3adef1d8f554a6852b41258a46af6f84",
+          "title": "Sign-in: explain a missing Reddit API key instead of opening Reddit (#1597)",
+          "author": "icpryde",
+          "files_touched": [
+            "src/ApolloAccountCredentials.h",
+            "src/ApolloAccountCredentials.m",
+            "src/Tweak.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "auth",
+            "ui"
+          ],
+          "summary": "Before starting the Reddit sign-in session, the code now checks whether an API key (client ID) exists in Settings or on the active account. If none exists it shows a 'Reddit API Key Required' alert with a button leading to Accounts & API Keys, rather than opening Reddit's sign-in page.",
+          "security_implications": "Touches the auth flow but only adds a pre-check that prevents starting OAuth with no client_id; no new endpoints or secret storage.",
+          "privacy_implications": "Avoids sending the user to Reddit to log in with an invalid client; reads credential presence locally only.",
+          "safety_implications": "Adds an early-return path in the session start; low risk provided the check does not wrongly block valid keys.",
+          "risk_signals": [
+            "reads credentials presence in auth flow"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/2564efcc3adef1d8f554a6852b41258a46af6f84",
+          "short_sha": "2564efcc"
+        },
+        {
+          "sha": "789637e7596552e28f57764850cdf3d3e1d83358",
+          "title": "Unread badges: optional compact dot and theme color (#1680)",
+          "author": "icpryde",
+          "files_touched": [
+            "Makefile",
+            "src/ApolloChatsFilter.xm",
+            "src/ApolloSimDebugTap.xm",
+            "src/ApolloState.h",
+            "src/ApolloState.m",
+            "src/ApolloUnreadBadges.h",
+            "src/ApolloUnreadBadges.xm",
+            "src/Tweak.xm",
+            "src/UserDefaultConstants.h",
+            "src/ipad/ApolloPaneSidebar.m",
+            "src/settings/CustomAPIViewController.m"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "storage",
+            "build"
+          ],
+          "summary": "Adds three opt-in (default off) settings for unread badges: compact dot on the tab bar, compact dot in Inbox, and theme-colored badges. Implements this through hooks on UIKit badge views and the existing Chat-count hook, with new user-default keys and settings UI. A debug tap file in the simulator also gains code.",
+          "security_implications": "(none)",
+          "privacy_implications": "Adds three local UserDefaults booleans for UI preferences; no data leaves the device.",
+          "safety_implications": "Hooks private UIKit badge view internals (layoutSubviews, setters) which may break across iOS versions or cause layout glitches; opt-in and default off limits exposure.",
+          "risk_signals": [
+            "swizzling private UIKit badge views",
+            "ApolloSimDebugTap.xm changed (debug code, verify not active in release)"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/789637e7596552e28f57764850cdf3d3e1d83358",
+          "short_sha": "789637e7"
+        },
+        {
+          "sha": "c38542d0a9ef46b4689b4ea112dfb95088f362d5",
+          "title": "Duo: keep the layout while the keyboard resizes the window (#1705)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "src/ApolloDuoRailCore.m",
+            "src/ApolloDuoSplitView.h",
+            "src/ApolloDuoSplitView.xm",
+            "src/ApolloSearchNativeBar.xm"
+          ],
+          "kind": "fix",
+          "areas": [
+            "ui"
+          ],
+          "summary": "Preserves the iPad Duo split-view layout when the keyboard resizes the window, by adding handling in the split view layout code. Minor related adjustments in the rail core and search bar.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Layout/geometry logic changes in a hooked split view could cause stale layouts if the keyboard-resize detection is wrong; purely visual.",
+          "risk_signals": [],
+          "severity": "none",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/c38542d0a9ef46b4689b4ea112dfb95088f362d5",
+          "short_sha": "c38542d0"
+        },
+        {
+          "sha": "dcce68ea1453f507d2ac62f5f83109f4c21981eb",
+          "title": "Duo: Swipe Tab Bar to Navigate on the side rail and in every pose (#1702)",
+          "author": "IllIIllIllIllII",
+          "files_touched": [
+            "AGENTS.md",
+            "Makefile",
+            "src/ApolloDuoNavigationGestures.h",
+            "src/ApolloDuoNavigationGestures.m",
+            "src/ApolloDuoPaneDrag.h",
+            "src/ApolloDuoRail.h",
+            "src/ApolloDuoRail.xm",
+            "src/ApolloDuoSplitView.h",
+            "src/ApolloDuoSplitView.xm",
+            "src/ApolloForwardSwipeCancellation.h",
+            "src/ApolloForwardSwipeCancellation.xm",
+            "src/ApolloFrameRate.h",
+            "src/ApolloFrameRate.m",
+            "src/ApolloLiquidGlass.xm",
+            "src/settings/CustomAPIViewController.m",
+            "tests/duo_back_swipe_tests.m",
+            "tests/duo_pane_drag_tests.c",
+            "tests/run_duo_back_swipe_tests.sh"
+          ],
+          "kind": "feature",
+          "areas": [
+            "ui",
+            "threading",
+            "build"
+          ],
+          "summary": "Extends the swipe-on-tab-bar navigation gesture to the Duo side rail and all poses, with gesture recognizer changes and Liquid Glass hook updates. Adds a new ApolloFrameRate helper (likely display-link frame rate management), shared headers, build entries, and expanded tests.",
+          "security_implications": "(none)",
+          "privacy_implications": "(none)",
+          "safety_implications": "Adds gesture recognizers and a frame-rate/display-link helper in hooked UI code; risk of gesture conflicts or lingering display links affecting battery/performance, but no data or permission impact.",
+          "risk_signals": [
+            "new CADisplayLink/frame-rate helper (ApolloFrameRate) \u2014 verify teardown"
+          ],
+          "severity": "low",
+          "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/dcce68ea1453f507d2ac62f5f83109f4c21981eb",
+          "short_sha": "dcce68ea"
+        }
+      ],
+      "aggregate": {
+        "total_commits": 50,
+        "by_kind": {
+          "config": 2,
+          "ui": 10,
+          "fix": 23,
+          "feature": 15
+        },
+        "by_severity": {
+          "none": 18,
+          "low": 26,
+          "medium": 6,
+          "high": 0
+        },
+        "areas_touched": [
+          "auth",
+          "build",
+          "deps",
+          "ipc",
+          "networking",
+          "permissions",
+          "storage",
+          "threading",
+          "ui"
+        ],
+        "high_or_medium_commits": [
+          {
+            "sha": "3c740d927b4483b97345e26c36322f815137795a",
+            "title": "Make Hidden & Deleted match native Apollo look (#1485)",
+            "author": "IllIIllIllIllII",
+            "files_touched": [
+              "Makefile",
+              "src/ApolloBannedProfile.xm",
+              "src/ApolloHiddenContentData.h",
+              "src/ApolloHiddenContentData.m",
+              "src/ApolloHiddenContentMedia.h",
+              "src/ApolloHiddenContentMedia.m",
+              "src/ApolloHiddenContentMediaBridge.swift",
+              "src/ApolloHiddenContentMenu.xm",
+              "src/ApolloHiddenContentNative.h",
+              "src/ApolloHiddenContentNative.xm",
+              "src/ApolloHiddenContentViewController.h",
+              "src/ApolloHiddenContentViewController.m",
+              "src/ApolloLiquidGlass.xm",
+              "src/ApolloRecentlyRead.xm",
+              "src/ApolloUpvotedPostsFeed.h",
+              "src/ApolloUpvotedPostsFeed.m",
+              "src/ApolloUserProfileCache.m",
+              "src/UserDefaultConstants.h"
+            ],
+            "kind": "feature",
+            "areas": [
+              "ui",
+              "storage",
+              "networking",
+              "build"
+            ],
+            "summary": "Large rewrite of the Hidden & Deleted content screen to reuse Apollo's native views instead of a custom view controller (about 1,000 lines of custom UI removed, about 800 lines of new hooks added). Adds a new upvoted-posts feed helper and extends the hidden-content data layer. Also removes the custom media helper and Swift bridge code and adjusts the Makefile and user-default constants.",
+            "security_implications": "(none) apparent, though the new data and feed code makes Reddit API requests and should be checked for correct handling of fetched content.",
+            "privacy_implications": "Handles locally cached hidden and deleted content and a new upvoted-posts feed fetch, with new UserDefaults keys; worth confirming that no new data leaves the device beyond the usual Reddit calls.",
+            "safety_implications": "Large refactor with heavy runtime hooking of native Apollo classes may cause crashes if class or selector assumptions fail; removal of the media helper could regress media display.",
+            "risk_signals": [
+              "2900-line change",
+              "new runtime hooks into native view classes",
+              "new feed fetching code",
+              "new UserDefaults keys"
+            ],
+            "severity": "medium",
+            "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/3c740d927b4483b97345e26c36322f815137795a",
+            "short_sha": "3c740d92"
+          },
+          {
+            "sha": "f06de3c09208634156390cdf1cf7cd230fa5c3e9",
+            "title": "Route more hot/new/rising feeds and morechildren through oauth (#1657)",
+            "author": "DeltAndy123",
+            "files_touched": [
+              "docs/keyless-routes.md",
+              "keyless-routes.json",
+              "src/ApolloWebJSONRoutes.m",
+              "tests/web_json_routes_tests.m"
+            ],
+            "kind": "feature",
+            "areas": [
+              "networking",
+              "auth"
+            ],
+            "summary": "Expands the set of Reddit requests (more hot/new/rising feed variants and morechildren) that are routed through the oauth path per the keyless-routes config. Updates the route table JSON, routing logic, docs, and extensive tests.",
+            "security_implications": "Changes which endpoints are sent via the oauth route versus the web JSON route, affecting how requests are authenticated and which hosts receive them.",
+            "privacy_implications": "Routing more requests through a different path may change which requests carry auth tokens or identifiers to Reddit endpoints.",
+            "safety_implications": "Route-matching changes could misroute requests and cause feed load failures, but they are covered by substantial added tests.",
+            "risk_signals": [
+              "keyless-routes.json route table changed",
+              "more requests routed through oauth"
+            ],
+            "severity": "medium",
+            "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/f06de3c09208634156390cdf1cf7cd230fa5c3e9",
+            "short_sha": "f06de3c0"
+          },
+          {
+            "sha": "91d5d75df50380f18fc5ac25e2a098869254da91",
+            "title": "Show the relaunch Touch ID prompt once the scene is active (#1633)",
+            "author": "IllIIllIllIllII",
+            "files_touched": [
+              "Makefile",
+              "src/ApolloPasscodeLockPrompt.xm"
+            ],
+            "kind": "fix",
+            "areas": [
+              "auth",
+              "ui",
+              "build",
+              "threading"
+            ],
+            "summary": "Adds a new hook file (111 lines) and registers it in the Makefile so the biometric (Touch ID) prompt for the passcode lock is presented on relaunch only once the scene is active. This fixes timing of the auth prompt via scene lifecycle handling.",
+            "security_implications": "Touches the app's passcode/biometric lock flow, so timing or hooking errors could cause the lock prompt to be skipped or shown incorrectly; it appears to only change when the prompt is triggered, not the authentication itself.",
+            "privacy_implications": "(none)",
+            "safety_implications": "New runtime hooks on app/scene lifecycle could cause double prompts or race conditions if state is mishandled.",
+            "risk_signals": [
+              "new auth-related hook file",
+              "biometric prompt timing change",
+              "Makefile addition"
+            ],
+            "severity": "medium",
+            "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/91d5d75df50380f18fc5ac25e2a098869254da91",
+            "short_sha": "91d5d75d"
+          },
+          {
+            "sha": "a1fb131c79b400026b486473659c4c8984d14ad8",
+            "title": "PR rules for outside contributors, with a check that closes PRs missing them (#1629)",
+            "author": "icpryde",
+            "files_touched": [
+              ".github/pull_request_template.md",
+              ".github/scripts/pr-rules-check.js",
+              ".github/workflows/pr-rules-check.yml",
+              "CONTRIBUTING.md",
+              "tests/pr_rules_check_tests.js",
+              "tests/run_pr_rules_check_tests.sh"
+            ],
+            "kind": "config",
+            "areas": [
+              "build",
+              "permissions",
+              "deps"
+            ],
+            "summary": "Adds a PR template, contributing rules, and a pull_request_target GitHub workflow that validates outside-contributor PR descriptions. PRs missing required info are labeled, commented on and closed; they reopen when fixed or when a maintainer adds a label. Includes tests.",
+            "security_implications": "Uses pull_request_target, which runs with a privileged token, but the message states nothing from the PR is checked out or run; the script only parses PR body text, so the main risk is workflow permission scope and body-parsing robustness, which merits a glance.",
+            "privacy_implications": "(none)",
+            "safety_implications": "Automation closes PRs automatically, so false positives could close legitimate contributions; the second commit fix already addressed one such parsing case.",
+            "risk_signals": [
+              "pull_request_target",
+              "automated PR close/reopen",
+              "write-scoped token"
+            ],
+            "severity": "medium",
+            "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/a1fb131c79b400026b486473659c4c8984d14ad8",
+            "short_sha": "a1fb131c"
+          },
+          {
+            "sha": "612045610a92a8e796c2eecbbf271b8af9f71ffb",
+            "title": "All+: show NSFW posts in r/all the way old Reddit did (#1472)",
+            "author": "nnastasi",
+            "files_touched": [
+              "Makefile",
+              "src/ApolloAllPlusMerge.h",
+              "src/ApolloAllPlusMerge.m",
+              "src/ApolloAllPlusNSFW.h",
+              "src/ApolloAllPlusNSFW.xm",
+              "src/ApolloState.h",
+              "src/ApolloState.m",
+              "src/ApolloWebJSONIdentity.xm",
+              "src/Tweak.xm",
+              "src/UserDefaultConstants.h",
+              "src/settings/CustomAPIViewController.m",
+              "tests/allplus_feed_tests.m",
+              "tests/allplus_merge_tests.m",
+              "tests/allplus_slider_tests.m",
+              "tests/fixtures/allplus_conformance.json",
+              "tests/run_allplus_feed_tests.sh",
+              "tests/run_allplus_merge_tests.sh",
+              "tests/run_allplus_slider_tests.sh"
+            ],
+            "kind": "feature",
+            "areas": [
+              "networking",
+              "storage",
+              "threading",
+              "auth",
+              "ui"
+            ],
+            "summary": "Adds an opt-in (off by default) All+ feature that runs a background Reddit NSFW search and merges results into r/all listings by hot rank, rewriting listing JSON. State is buffered and cached per account on a serial queue, with a settings UI and a boost slider. Includes tests.",
+            "security_implications": "Makes extra authenticated requests to Reddit using the account's bearer or web session, and the commit binds cached data to the account to avoid cross-account leakage, which is a real auth-adjacent change worth review.",
+            "privacy_implications": "Issues additional Reddit searches on the user's behalf, with candidate data cached in memory for about ten minutes and keyed by username; this goes only to Reddit and is opt-in.",
+            "safety_implications": "Concurrent background fetches and shared state on a serial queue with generation counters; rewrites feed JSON, but falls back to unmodified r/all on failure.",
+            "risk_signals": [
+              "rewrites listing JSON",
+              "account-bound cache",
+              "background authenticated search",
+              "per-account username keying"
+            ],
+            "severity": "medium",
+            "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/612045610a92a8e796c2eecbbf271b8af9f71ffb",
+            "short_sha": "61204561"
+          },
+          {
+            "sha": "774107c8a7c8056369828901e0f94f4c078f0c93",
+            "title": "API keys: load More Replies (and Inbox reply parents) when oauth.reddit.com sends Reddit's block page (#1620)",
+            "author": "icpryde",
+            "files_touched": [
+              "src/ApolloSimDebugTap.xm",
+              "src/ApolloWebJSON.h",
+              "src/ApolloWebJSON.m",
+              "src/ApolloWebJSONIdentity.xm",
+              "src/ApolloWebJSONRoutes.h",
+              "src/ApolloWebJSONRoutes.m",
+              "src/Tweak.xm",
+              "tests/web_json_routes_tests.m"
+            ],
+            "kind": "fix",
+            "areas": [
+              "networking",
+              "auth"
+            ],
+            "summary": "When oauth.reddit.com returns a 403 block page for /api/info or /api/morechildren, the request hook retries the read in its /.json form and keeps using that form for the rest of the launch. The detection runs at the request chokepoint so direct callers (link previews, Hidden & Deleted, search) are covered. A sim-only debug command sends these reads without the token to reproduce the block.",
+            "security_implications": "Request rewriting at the network chokepoint changes endpoint paths for authenticated requests, and the sim-only tokenless debug path should be confirmed to be compiled out of release builds.",
+            "privacy_implications": "Same first-party Reddit host and data are used, with only the path form changed and the first refusal logged.",
+            "safety_implications": "A sticky per-launch route change falls back to the usual path if the /.json form is also refused, limiting failure risk.",
+            "risk_signals": [
+              "rewrites authenticated requests at the chokepoint",
+              "sim-only debug command that strips the token",
+              "works around a server-side block page"
+            ],
+            "severity": "medium",
+            "url": "https://github.com/Apollo-Reborn/Apollo-Reborn/commit/774107c8a7c8056369828901e0f94f4c078f0c93",
+            "short_sha": "774107c8"
+          }
+        ]
+      },
+      "hard_flag": false,
+      "summary": "50 commits reviewed. severity: 0H 6M 26L 18none. areas: auth, build, deps, ipc, networking, permissions"
+    },
+    {
+      "module": "url_inventory",
+      "ok": true,
+      "new_path": "/tmp/tmpkb31ut4a/new/Apollo",
+      "baseline_path": null,
+      "allowlist_path": "examples/apollo/allowlist.json",
+      "total_hosts": 71,
+      "added": [
+        "api.gfycat.com",
+        "api.mixpanel.com",
+        "api.redgifs.com",
+        "api.streamable.com",
+        "apolloapp.io",
+        "apollogur.download",
+        "apollonotifications.com",
+        "apollopushserver.xyz",
+        "apolloreq.com",
+        "apps.apple.com",
+        "aspca.org",
+        "bcrfcure.org",
+        "beta.apollonotifications.com",
+        "buy.itunes.apple.com",
+        "cancer.org",
+        "care.org",
+        "cff.org",
+        "chromium.googlesource.com",
+        "cocoapods.org",
+        "cottonbureau.com",
+        "developer.twitter.com",
+        "doctorswithoutborders.org",
+        "eff.org",
+        "giphy.com",
+        "gist.github.com",
+        "github.com",
+        "humanesociety.org",
+        "i.imgflip.com",
+        "i.imgur.com",
+        "i.vimeocdn.com",
+        "imgur-apiv3.p.rapidapi.com",
+        "imgur.com",
+        "itunes.apple.com",
+        "iwkfoundation.org",
+        "jimmyfund.org",
+        "m.reddit.com",
+        "mastodon.social",
+        "mod.reddit.com",
+        "notify.bugsnag.com",
+        "null.org",
+        "oauth.reddit.com",
+        "old.reddit.com",
+        "pcf.org",
+        "plannedparenthood.org",
+        "player.vimeo.com",
+        "redcross.org",
+        "redcrossblood.org",
+        "reddit.com",
+        "sandbox.itunes.apple.com",
+        "sessions.bugsnag.com",
+        "shinerama.ca",
+        "spcans.ca",
+        "ssl.gstatic.com",
+        "ssl.reddit.com",
+        "statsigapi.net",
+        "stjude.org",
+        "terryfox.org",
+        "translate.google.com",
+        "twitter.com",
+        "unicef.org",
+        "v.redd.it",
+        "vimeo.com",
+        "water.org",
+        "weather-data.apple.com",
+        "wikimedia.org",
+        "www.apple.com",
+        "www.googleapis.com",
+        "www.reddit.com",
+        "www.reddithelp.com",
+        "www.youtube.com",
+        "xkcd.com"
+      ],
+      "removed": [],
+      "added_unallowlisted": [
+        "www.apple.com"
+      ],
+      "hard_flag": false,
+      "summary": "71 total hosts. 71 added (1 not on allowlist), 0 removed."
+    }
+  ],
+  "tag": "v1.15.11_4.1.0",
+  "baseline": "v1.15.11_4.0.1"
+}
