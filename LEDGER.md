@@ -2,12 +2,13 @@
 
 Every verdict, every release, every target. Newest first. Auto-generated on each verdict.
 
-**Totals:** 20 verdicts · ✅ 3 clean · ⚠️ 17 review · 🚨 0 blocked
+**Totals:** 21 verdicts · ✅ 3 clean · ⚠️ 18 review · 🚨 0 blocked
 
 ## Apollo/Reborn
 
 | | Tag | Score | Headline | Judge | Baseline |
 |---|---|---|---|---|---|
+| ⚠️ `review` | [`v1.15.11_4.2.0`](https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_4.2.0) | 6 | Apollo-Reborn 4.2.0 adds GraphQL/Houston submodule, For You feed, and in-app WKW | `claude:sonnet` | `v1.15.11_4.1.0` |
 | ⚠️ `review` | [`v1.15.11_4.1.0`](https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_4.1.0) | 7 | Apollo Reborn 4.1.0: large feature release with expanded Reddit request routing, | `claude:sonnet` | `v1.15.11_4.0.1` |
 | ⚠️ `review` | [`v1.15.11_4.0.1`](https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_4.0.1) | 7 | Apollo-Reborn 4.0.1: bug-fix/perf release with auth and keyless-routing changes  | `claude:sonnet` | `v1.15.11_4.0.0` |
 | ⚠️ `review` | [`v1.15.11_4.0.0`](https://github.com/Apollo-Reborn/Apollo-Reborn/releases/tag/v1.15.11_4.0.0) | 6 | Apollo Reborn 4.0.0: large feature release (Duo, iPad layout, session restore) w | `claude:sonnet` | `v1.15.11_3.9.0` |
